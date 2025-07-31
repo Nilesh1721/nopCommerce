@@ -1,9 +1,7 @@
 ﻿using System.Globalization;
 using System.Text;
 using System.Xml;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
-using Microsoft.AspNetCore.Mvc.Routing;
 using Nop.Core;
 using Nop.Core.Caching;
 using Nop.Core.Domain.Blogs;
@@ -55,7 +53,6 @@ public partial class SitemapModelFactory : ISitemapModelFactory
     protected readonly IStaticCacheManager _staticCacheManager;
     protected readonly IStoreContext _storeContext;
     protected readonly ITopicService _topicService;
-    protected readonly IUrlHelperFactory _urlHelperFactory;
     protected readonly IUrlRecordService _urlRecordService;
     protected readonly IWebHelper _webHelper;
     protected readonly IWorkContext _workContext;
@@ -87,7 +84,6 @@ public partial class SitemapModelFactory : ISitemapModelFactory
         IStaticCacheManager staticCacheManager,
         IStoreContext storeContext,
         ITopicService topicService,
-        IUrlHelperFactory urlHelperFactory,
         IUrlRecordService urlRecordService,
         IWebHelper webHelper,
         IWorkContext workContext,
@@ -115,7 +111,6 @@ public partial class SitemapModelFactory : ISitemapModelFactory
         _staticCacheManager = staticCacheManager;
         _storeContext = storeContext;
         _topicService = topicService;
-        _urlHelperFactory = urlHelperFactory;
         _urlRecordService = urlRecordService;
         _webHelper = webHelper;
         _workContext = workContext;
@@ -128,15 +123,6 @@ public partial class SitemapModelFactory : ISitemapModelFactory
     #endregion
 
     #region Utilities
-
-    /// <summary>
-    /// Get UrlHelper
-    /// </summary>
-    /// <returns>UrlHelper</returns>
-    protected virtual IUrlHelper GetUrlHelper()
-    {
-        return _urlHelperFactory.GetUrlHelper(_actionContextAccessor.ActionContext);
-    }
 
     /// <summary>
     /// Get HTTP protocol
@@ -417,11 +403,9 @@ public partial class SitemapModelFactory : ISitemapModelFactory
         await writer.WriteStartElementAsync(prefix: null, localName: "sitemapindex", ns: "http://www.sitemaps.org/schemas/sitemap/0.9");
 
         //write URLs of all available sitemaps
-        var urlHelper = GetUrlHelper();
-
         for (var id = 1; id <= sitemapNumber; id++)
         {
-            var url = urlHelper.RouteUrl("sitemap-indexed.xml", new { Id = id }, await GetHttpProtocolAsync());
+            var url = _nopUrlHelper.RouteUrl("sitemap-indexed.xml", new { Id = id }, await GetHttpProtocolAsync());
             var location = await XmlHelper.XmlEncodeAsync(url);
 
             await writer.WriteStartElementAsync(null, "sitemap", null);
@@ -628,9 +612,6 @@ public partial class SitemapModelFactory : ISitemapModelFactory
 
         var cachedModel = await _staticCacheManager.GetAsync(cacheKey, async () =>
         {
-            //get URL helper
-            var urlHelper = GetUrlHelper();
-
             var model = new SitemapModel();
 
             //prepare common items
@@ -641,7 +622,7 @@ public partial class SitemapModelFactory : ISitemapModelFactory
             {
                 GroupTitle = commonGroupTitle,
                 Name = await _localizationService.GetResourceAsync("Homepage"),
-                Url = urlHelper.RouteUrl("Homepage")
+                Url = _nopUrlHelper.RouteUrl("Homepage")
             });
 
             //search
@@ -649,7 +630,7 @@ public partial class SitemapModelFactory : ISitemapModelFactory
             {
                 GroupTitle = commonGroupTitle,
                 Name = await _localizationService.GetResourceAsync("Search"),
-                Url = urlHelper.RouteUrl("ProductSearch")
+                Url = _nopUrlHelper.RouteUrl("ProductSearch")
             });
 
             //news
@@ -659,7 +640,7 @@ public partial class SitemapModelFactory : ISitemapModelFactory
                 {
                     GroupTitle = commonGroupTitle,
                     Name = await _localizationService.GetResourceAsync("News"),
-                    Url = urlHelper.RouteUrl("NewsArchive")
+                    Url = _nopUrlHelper.RouteUrl("NewsArchive")
                 });
             }
 
@@ -670,7 +651,7 @@ public partial class SitemapModelFactory : ISitemapModelFactory
                 {
                     GroupTitle = commonGroupTitle,
                     Name = await _localizationService.GetResourceAsync("Blog"),
-                    Url = urlHelper.RouteUrl("Blog")
+                    Url = _nopUrlHelper.RouteUrl("Blog")
                 });
             }
 
@@ -681,7 +662,7 @@ public partial class SitemapModelFactory : ISitemapModelFactory
                 {
                     GroupTitle = commonGroupTitle,
                     Name = await _localizationService.GetResourceAsync("Forum.Forums"),
-                    Url = urlHelper.RouteUrl("Boards")
+                    Url = _nopUrlHelper.RouteUrl("Boards")
                 });
             }
 
@@ -690,7 +671,7 @@ public partial class SitemapModelFactory : ISitemapModelFactory
             {
                 GroupTitle = commonGroupTitle,
                 Name = await _localizationService.GetResourceAsync("ContactUs"),
-                Url = urlHelper.RouteUrl("ContactUs")
+                Url = _nopUrlHelper.RouteUrl("ContactUs")
             });
 
             //customer info
@@ -698,7 +679,7 @@ public partial class SitemapModelFactory : ISitemapModelFactory
             {
                 GroupTitle = commonGroupTitle,
                 Name = await _localizationService.GetResourceAsync("Account.MyAccount"),
-                Url = urlHelper.RouteUrl("CustomerInfo")
+                Url = _nopUrlHelper.RouteUrl("CustomerInfo")
             });
 
             //at the moment topics are in general category too
@@ -875,7 +856,7 @@ public partial class SitemapModelFactory : ISitemapModelFactory
                 => await _nopUrlHelper.RouteGenericUrlAsync<Topic>(values, protocol),
             var name when name.Equals(nameof(ProductTag), StringComparison.InvariantCultureIgnoreCase)
                 => await _nopUrlHelper.RouteGenericUrlAsync<ProductTag>(values, protocol),
-            _ => GetUrlHelper().RouteUrl(routeName, values, protocol)
+            _ => _nopUrlHelper.RouteUrl(routeName, values, protocol)
         };
 
         //url for current language
