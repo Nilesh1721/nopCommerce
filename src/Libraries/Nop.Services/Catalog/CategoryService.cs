@@ -837,36 +837,5 @@ public partial class CategoryService : ICategoryService
         });
     }
 
-    /// <summary>
-    /// Update category store mappings
-    /// </summary>
-    /// <param name="category">Category</param>
-    /// <param name="limitedToStoresIds">A list of store ids for mapping</param>
-    /// <returns>A task that represents the asynchronous operation</returns>
-    public async Task UpdateCategoryStoreMappingsAsync(Category category, IList<int> limitedToStoresIds)
-    {
-        category.LimitedToStores = limitedToStoresIds.Any();
-        await UpdateCategoryAsync(category);
-
-        var existingStoreMappings = await _storeMappingService.GetStoreMappingsAsync(category);
-        var allStores = await _storeService.GetAllStoresAsync();
-        foreach (var store in allStores)
-        {
-            if (limitedToStoresIds.Contains(store.Id))
-            {
-                //new store
-                if (existingStoreMappings.All(sm => sm.StoreId != store.Id))
-                    await _storeMappingService.InsertStoreMappingAsync(category, store.Id);
-            }
-            else
-            {
-                //remove store
-                var storeMappingToDelete = existingStoreMappings.FirstOrDefault(sm => sm.StoreId == store.Id);
-                if (storeMappingToDelete != null)
-                    await _storeMappingService.DeleteStoreMappingAsync(storeMappingToDelete);
-            }
-        }
-    }
-
     #endregion
 }

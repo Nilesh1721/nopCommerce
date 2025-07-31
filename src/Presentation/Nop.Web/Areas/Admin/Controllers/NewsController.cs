@@ -60,35 +60,6 @@ public partial class NewsController : BaseAdminController
 
     #endregion
 
-    #region Utilities
-
-    protected virtual async Task SaveStoreMappingsAsync(NewsItem newsItem, NewsItemModel model)
-    {
-        newsItem.LimitedToStores = model.SelectedStoreIds.Any();
-        await _newsService.UpdateNewsAsync(newsItem);
-
-        var existingStoreMappings = await _storeMappingService.GetStoreMappingsAsync(newsItem);
-        var allStores = await _storeService.GetAllStoresAsync();
-        foreach (var store in allStores)
-        {
-            if (model.SelectedStoreIds.Contains(store.Id))
-            {
-                //new store
-                if (!existingStoreMappings.Any(sm => sm.StoreId == store.Id))
-                    await _storeMappingService.InsertStoreMappingAsync(newsItem, store.Id);
-            }
-            else
-            {
-                //remove store
-                var storeMappingToDelete = existingStoreMappings.FirstOrDefault(sm => sm.StoreId == store.Id);
-                if (storeMappingToDelete != null)
-                    await _storeMappingService.DeleteStoreMappingAsync(storeMappingToDelete);
-            }
-        }
-    }
-
-    #endregion
-
     #region Methods        
 
     #region News items
@@ -145,7 +116,7 @@ public partial class NewsController : BaseAdminController
             await _urlRecordService.SaveSlugAsync(newsItem, seName, newsItem.LanguageId);
 
             //Stores
-            await SaveStoreMappingsAsync(newsItem, model);
+            await _storeMappingService.SaveStoreMappingsAsync(newsItem, model.SelectedStoreIds);
 
             _notificationService.SuccessNotification(await _localizationService.GetResourceAsync("Admin.ContentManagement.News.NewsItems.Added"));
 
@@ -199,7 +170,7 @@ public partial class NewsController : BaseAdminController
             await _urlRecordService.SaveSlugAsync(newsItem, seName, newsItem.LanguageId);
 
             //stores
-            await SaveStoreMappingsAsync(newsItem, model);
+            await _storeMappingService.SaveStoreMappingsAsync(newsItem, model.SelectedStoreIds);
 
             _notificationService.SuccessNotification(await _localizationService.GetResourceAsync("Admin.ContentManagement.News.NewsItems.Updated"));
 

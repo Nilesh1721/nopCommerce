@@ -73,31 +73,6 @@ public partial class CurrencyController : BaseAdminController
         }
     }
 
-    protected virtual async Task SaveStoreMappingsAsync(Currency currency, CurrencyModel model)
-    {
-        currency.LimitedToStores = model.SelectedStoreIds.Any();
-        await _currencyService.UpdateCurrencyAsync(currency);
-
-        var existingStoreMappings = await _storeMappingService.GetStoreMappingsAsync(currency);
-        var allStores = await _storeService.GetAllStoresAsync();
-        foreach (var store in allStores)
-        {
-            if (model.SelectedStoreIds.Contains(store.Id))
-            {
-                //new store
-                if (!existingStoreMappings.Any(sm => sm.StoreId == store.Id))
-                    await _storeMappingService.InsertStoreMappingAsync(currency, store.Id);
-            }
-            else
-            {
-                //remove store
-                var storeMappingToDelete = existingStoreMappings.FirstOrDefault(sm => sm.StoreId == store.Id);
-                if (storeMappingToDelete != null)
-                    await _storeMappingService.DeleteStoreMappingAsync(storeMappingToDelete);
-            }
-        }
-    }
-
     #endregion
 
     #region Methods
@@ -217,7 +192,7 @@ public partial class CurrencyController : BaseAdminController
             await UpdateLocalesAsync(currency, model);
 
             //stores
-            await SaveStoreMappingsAsync(currency, model);
+            await _storeMappingService.SaveStoreMappingsAsync(currency, model.SelectedStoreIds);
 
             _notificationService.SuccessNotification(await _localizationService.GetResourceAsync("Admin.Configuration.Currencies.Added"));
 
@@ -279,7 +254,7 @@ public partial class CurrencyController : BaseAdminController
             await UpdateLocalesAsync(currency, model);
 
             //stores
-            await SaveStoreMappingsAsync(currency, model);
+            await _storeMappingService.SaveStoreMappingsAsync(currency, model.SelectedStoreIds);
 
             _notificationService.SuccessNotification(await _localizationService.GetResourceAsync("Admin.Configuration.Currencies.Updated"));
 

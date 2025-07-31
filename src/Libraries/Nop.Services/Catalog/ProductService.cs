@@ -1701,37 +1701,6 @@ public partial class ProductService : IProductService
     }
 
     /// <summary>
-    /// Update product store mappings
-    /// </summary>
-    /// <param name="product">Product</param>
-    /// <param name="limitedToStoresIds">A list of store ids for mapping</param>
-    /// <returns>A task that represents the asynchronous operation</returns>
-    public virtual async Task UpdateProductStoreMappingsAsync(Product product, IList<int> limitedToStoresIds)
-    {
-        product.LimitedToStores = limitedToStoresIds.Any();
-
-        var limitedToStoresIdsSet = limitedToStoresIds.ToHashSet();
-        var existingStoreMappingsByStoreId = (await _storeMappingService.GetStoreMappingsAsync(product))
-            .ToDictionary(sm => sm.StoreId);
-        var allStores = await _storeService.GetAllStoresAsync();
-        foreach (var store in allStores)
-        {
-            if (limitedToStoresIdsSet.Contains(store.Id))
-            {
-                //new store
-                if (!existingStoreMappingsByStoreId.ContainsKey(store.Id))
-                    await _storeMappingService.InsertStoreMappingAsync(product, store.Id);
-            }
-            else
-            {
-                //remove store
-                if (existingStoreMappingsByStoreId.TryGetValue(store.Id, out var storeMappingToDelete))
-                    await _storeMappingService.DeleteStoreMappingAsync(storeMappingToDelete);
-            }
-        }
-    }
-
-    /// <summary>
     /// Gets the value whether the sequence contains downloadable products
     /// </summary>
     /// <param name="productIds">Product identifiers</param>

@@ -60,35 +60,6 @@ public partial class BlogController : BaseAdminController
 
     #endregion
 
-    #region Utilities
-
-    protected virtual async Task SaveStoreMappingsAsync(BlogPost blogPost, BlogPostModel model)
-    {
-        blogPost.LimitedToStores = model.SelectedStoreIds.Any();
-        await _blogService.UpdateBlogPostAsync(blogPost);
-
-        var existingStoreMappings = await _storeMappingService.GetStoreMappingsAsync(blogPost);
-        var allStores = await _storeService.GetAllStoresAsync();
-        foreach (var store in allStores)
-        {
-            if (model.SelectedStoreIds.Contains(store.Id))
-            {
-                //new store
-                if (!existingStoreMappings.Any(sm => sm.StoreId == store.Id))
-                    await _storeMappingService.InsertStoreMappingAsync(blogPost, store.Id);
-            }
-            else
-            {
-                //remove store
-                var storeMappingToDelete = existingStoreMappings.FirstOrDefault(sm => sm.StoreId == store.Id);
-                if (storeMappingToDelete != null)
-                    await _storeMappingService.DeleteStoreMappingAsync(storeMappingToDelete);
-            }
-        }
-    }
-
-    #endregion
-
     #region Methods        
 
     #region Blog posts
@@ -145,7 +116,7 @@ public partial class BlogController : BaseAdminController
             await _urlRecordService.SaveSlugAsync(blogPost, seName, blogPost.LanguageId);
 
             //Stores
-            await SaveStoreMappingsAsync(blogPost, model);
+            await _storeMappingService.SaveStoreMappingsAsync(blogPost, model.SelectedStoreIds);
 
             _notificationService.SuccessNotification(await _localizationService.GetResourceAsync("Admin.ContentManagement.Blog.BlogPosts.Added"));
 
@@ -199,7 +170,7 @@ public partial class BlogController : BaseAdminController
             await _urlRecordService.SaveSlugAsync(blogPost, seName, blogPost.LanguageId);
 
             //Stores
-            await SaveStoreMappingsAsync(blogPost, model);
+            await _storeMappingService.SaveStoreMappingsAsync(blogPost, model.SelectedStoreIds);
 
             _notificationService.SuccessNotification(await _localizationService.GetResourceAsync("Admin.ContentManagement.Blog.BlogPosts.Updated"));
 

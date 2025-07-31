@@ -140,31 +140,6 @@ public partial class ManufacturerController : BaseAdminController
             await _pictureService.SetSeoFilenameAsync(picture.Id, await _pictureService.GetPictureSeNameAsync(manufacturer.Name));
     }
 
-    protected virtual async Task SaveStoreMappingsAsync(Manufacturer manufacturer, ManufacturerModel model)
-    {
-        manufacturer.LimitedToStores = model.SelectedStoreIds.Any();
-        await _manufacturerService.UpdateManufacturerAsync(manufacturer);
-
-        var existingStoreMappings = await _storeMappingService.GetStoreMappingsAsync(manufacturer);
-        var allStores = await _storeService.GetAllStoresAsync();
-        foreach (var store in allStores)
-        {
-            if (model.SelectedStoreIds.Contains(store.Id))
-            {
-                //new store
-                if (!existingStoreMappings.Any(sm => sm.StoreId == store.Id))
-                    await _storeMappingService.InsertStoreMappingAsync(manufacturer, store.Id);
-            }
-            else
-            {
-                //remove store
-                var storeMappingToDelete = existingStoreMappings.FirstOrDefault(sm => sm.StoreId == store.Id);
-                if (storeMappingToDelete != null)
-                    await _storeMappingService.DeleteStoreMappingAsync(storeMappingToDelete);
-            }
-        }
-    }
-
     #endregion
 
     #region List
@@ -240,7 +215,7 @@ public partial class ManufacturerController : BaseAdminController
             await UpdatePictureSeoNamesAsync(manufacturer);
 
             //stores
-            await SaveStoreMappingsAsync(manufacturer, model);
+            await _storeMappingService.SaveStoreMappingsAsync(manufacturer, model.SelectedStoreIds);
 
             //activity log
             await _customerActivityService.InsertActivityAsync("AddNewManufacturer",
@@ -330,7 +305,7 @@ public partial class ManufacturerController : BaseAdminController
             await UpdatePictureSeoNamesAsync(manufacturer);
 
             //stores
-            await SaveStoreMappingsAsync(manufacturer, model);
+            await _storeMappingService.SaveStoreMappingsAsync(manufacturer, model.SelectedStoreIds);
 
             //activity log
             await _customerActivityService.InsertActivityAsync("EditManufacturer",

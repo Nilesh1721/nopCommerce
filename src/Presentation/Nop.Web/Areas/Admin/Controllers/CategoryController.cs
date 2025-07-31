@@ -214,7 +214,7 @@ public partial class CategoryController : BaseAdminController
             await UpdatePictureSeoNamesAsync(category);
 
             //stores
-            await _categoryService.UpdateCategoryStoreMappingsAsync(category, model.SelectedStoreIds);
+            await _storeMappingService.SaveStoreMappingsAsync(category, model.SelectedStoreIds);
 
             //activity log
             await _customerActivityService.InsertActivityAsync("AddNewCategory",
@@ -313,7 +313,7 @@ public partial class CategoryController : BaseAdminController
             await UpdatePictureSeoNamesAsync(category);
 
             //stores
-            await _categoryService.UpdateCategoryStoreMappingsAsync(category, model.SelectedStoreIds);
+            await _storeMappingService.SaveStoreMappingsAsync(category, model.SelectedStoreIds);
 
             //activity log
             await _customerActivityService.InsertActivityAsync("EditCategory",

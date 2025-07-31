@@ -107,31 +107,6 @@ public partial class CheckoutAttributeController : BaseAdminController
         }
     }
 
-    protected virtual async Task SaveStoreMappingsAsync(CheckoutAttribute checkoutAttribute, CheckoutAttributeModel model)
-    {
-        checkoutAttribute.LimitedToStores = model.SelectedStoreIds.Any();
-        await _checkoutAttributeService.UpdateAttributeAsync(checkoutAttribute);
-
-        var existingStoreMappings = await _storeMappingService.GetStoreMappingsAsync(checkoutAttribute);
-        var allStores = await _storeService.GetAllStoresAsync();
-        foreach (var store in allStores)
-        {
-            if (model.SelectedStoreIds.Contains(store.Id))
-            {
-                //new store
-                if (!existingStoreMappings.Any(sm => sm.StoreId == store.Id))
-                    await _storeMappingService.InsertStoreMappingAsync(checkoutAttribute, store.Id);
-            }
-            else
-            {
-                //remove store
-                var storeMappingToDelete = existingStoreMappings.FirstOrDefault(sm => sm.StoreId == store.Id);
-                if (storeMappingToDelete != null)
-                    await _storeMappingService.DeleteStoreMappingAsync(storeMappingToDelete);
-            }
-        }
-    }
-
     protected virtual async Task SaveConditionAttributesAsync(CheckoutAttribute checkoutAttribute, CheckoutAttributeModel model)
     {
         string attributesXml = null;
@@ -241,7 +216,7 @@ public partial class CheckoutAttributeController : BaseAdminController
             await UpdateAttributeLocalesAsync(checkoutAttribute, model);
 
             //stores
-            await SaveStoreMappingsAsync(checkoutAttribute, model);
+            await _storeMappingService.SaveStoreMappingsAsync(checkoutAttribute, model.SelectedStoreIds);
 
             //activity log
             await _customerActivityService.InsertActivityAsync("AddNewCheckoutAttribute",
@@ -295,7 +270,7 @@ public partial class CheckoutAttributeController : BaseAdminController
             await UpdateAttributeLocalesAsync(checkoutAttribute, model);
 
             //stores
-            await SaveStoreMappingsAsync(checkoutAttribute, model);
+            await _storeMappingService.SaveStoreMappingsAsync(checkoutAttribute, model.SelectedStoreIds);
 
             //activity log
             await _customerActivityService.InsertActivityAsync("EditCheckoutAttribute",

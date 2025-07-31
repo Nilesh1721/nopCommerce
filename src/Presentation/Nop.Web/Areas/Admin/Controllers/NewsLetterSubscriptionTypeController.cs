@@ -52,31 +52,6 @@ public partial class NewsLetterSubscriptionTypeController : BaseAdminController
 
     #region Utilities
 
-    protected virtual async Task SaveStoreMappingsAsync(NewsLetterSubscriptionType subscriptionType, NewsLetterSubscriptionTypeModel model)
-    {
-        subscriptionType.LimitedToStores = model.SelectedStoreIds.Any();
-        await _newsLetterSubscriptionTypeService.UpdateNewsLetterSubscriptionTypeAsync(subscriptionType);
-
-        var existingStoreMappings = await _storeMappingService.GetStoreMappingsAsync(subscriptionType);
-        var allStores = await _storeService.GetAllStoresAsync();
-        foreach (var store in allStores)
-        {
-            if (model.SelectedStoreIds.Contains(store.Id))
-            {
-                //new store
-                if (!existingStoreMappings.Any(sm => sm.StoreId == store.Id))
-                    await _storeMappingService.InsertStoreMappingAsync(subscriptionType, store.Id);
-            }
-            else
-            {
-                //remove store
-                var storeMappingToDelete = existingStoreMappings.FirstOrDefault(sm => sm.StoreId == store.Id);
-                if (storeMappingToDelete != null)
-                    await _storeMappingService.DeleteStoreMappingAsync(storeMappingToDelete);
-            }
-        }
-    }
-
     protected virtual async Task UpdateSubscriptionTypeLocalesAsync(NewsLetterSubscriptionType subscriptionType, NewsLetterSubscriptionTypeModel model)
     {
         foreach (var localized in model.Locales)
@@ -139,7 +114,7 @@ public partial class NewsLetterSubscriptionTypeController : BaseAdminController
                 string.Format(await _localizationService.GetResourceAsync("ActivityLog.AddSubscriptionType"), subscriptionType.Id), subscriptionType);
 
             //Stores
-            await SaveStoreMappingsAsync(subscriptionType, model);
+            await _storeMappingService.SaveStoreMappingsAsync(subscriptionType, model.SelectedStoreIds);
 
             //locales                
             await UpdateSubscriptionTypeLocalesAsync(subscriptionType, model);
@@ -191,7 +166,7 @@ public partial class NewsLetterSubscriptionTypeController : BaseAdminController
                 subscriptionType);
 
             //Stores
-            await SaveStoreMappingsAsync(subscriptionType, model);
+            await _storeMappingService.SaveStoreMappingsAsync(subscriptionType, model.SelectedStoreIds);
 
             //locales                
             await UpdateSubscriptionTypeLocalesAsync(subscriptionType, model);

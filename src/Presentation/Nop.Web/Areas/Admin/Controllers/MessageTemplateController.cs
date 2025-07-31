@@ -85,31 +85,6 @@ public partial class MessageTemplateController : BaseAdminController
         }
     }
 
-    protected virtual async Task SaveStoreMappingsAsync(MessageTemplate messageTemplate, MessageTemplateModel model)
-    {
-        messageTemplate.LimitedToStores = model.SelectedStoreIds.Any();
-        await _messageTemplateService.UpdateMessageTemplateAsync(messageTemplate);
-
-        var existingStoreMappings = await _storeMappingService.GetStoreMappingsAsync(messageTemplate);
-        var allStores = await _storeService.GetAllStoresAsync();
-        foreach (var store in allStores)
-        {
-            if (model.SelectedStoreIds.Contains(store.Id))
-            {
-                //new store
-                if (!existingStoreMappings.Any(sm => sm.StoreId == store.Id))
-                    await _storeMappingService.InsertStoreMappingAsync(messageTemplate, store.Id);
-            }
-            else
-            {
-                //remove store
-                var storeMappingToDelete = existingStoreMappings.FirstOrDefault(sm => sm.StoreId == store.Id);
-                if (storeMappingToDelete != null)
-                    await _storeMappingService.DeleteStoreMappingAsync(storeMappingToDelete);
-            }
-        }
-    }
-
     #endregion
 
     #region Methods
@@ -178,7 +153,7 @@ public partial class MessageTemplateController : BaseAdminController
                 string.Format(await _localizationService.GetResourceAsync("ActivityLog.EditMessageTemplate"), messageTemplate.Id), messageTemplate);
 
             //stores
-            await SaveStoreMappingsAsync(messageTemplate, model);
+            await _storeMappingService.SaveStoreMappingsAsync(messageTemplate, model.SelectedStoreIds);
 
             //locales
             await UpdateLocalesAsync(messageTemplate, model);

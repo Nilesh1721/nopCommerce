@@ -102,31 +102,6 @@ public partial class TopicController : BaseAdminController
             await _urlRecordService.SaveSlugAsync(topic, seName, localized.LanguageId);
         }
     }
-    
-    protected virtual async Task SaveStoreMappingsAsync(Topic topic, TopicModel model)
-    {
-        topic.LimitedToStores = model.SelectedStoreIds.Any();
-        await _topicService.UpdateTopicAsync(topic);
-
-        var existingStoreMappings = await _storeMappingService.GetStoreMappingsAsync(topic);
-        var allStores = await _storeService.GetAllStoresAsync();
-        foreach (var store in allStores)
-        {
-            if (model.SelectedStoreIds.Contains(store.Id))
-            {
-                //new store
-                if (!existingStoreMappings.Any(sm => sm.StoreId == store.Id))
-                    await _storeMappingService.InsertStoreMappingAsync(topic, store.Id);
-            }
-            else
-            {
-                //remove store
-                var storeMappingToDelete = existingStoreMappings.FirstOrDefault(sm => sm.StoreId == store.Id);
-                if (storeMappingToDelete != null)
-                    await _storeMappingService.DeleteStoreMappingAsync(storeMappingToDelete);
-            }
-        }
-    }
 
     #endregion
 
@@ -186,7 +161,7 @@ public partial class TopicController : BaseAdminController
             await _urlRecordService.SaveSlugAsync(topic, model.SeName, 0);
             
             //stores
-            await SaveStoreMappingsAsync(topic, model);
+            await _storeMappingService.SaveStoreMappingsAsync(topic, model.SelectedStoreIds);
 
             //locales
             await UpdateLocalesAsync(topic, model);
@@ -246,7 +221,7 @@ public partial class TopicController : BaseAdminController
             await _urlRecordService.SaveSlugAsync(topic, model.SeName, 0);
             
             //stores
-            await SaveStoreMappingsAsync(topic, model);
+            await _storeMappingService.SaveStoreMappingsAsync(topic, model.SelectedStoreIds);
 
             //locales
             await UpdateLocalesAsync(topic, model);
