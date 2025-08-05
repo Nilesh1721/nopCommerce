@@ -280,6 +280,8 @@ public class LocalizationMigration : MigrationBase
             ["Admin.Catalog.Products.AiFullDescription.Instructions"] = "Special instruction (optional)",
             ["Admin.Catalog.Products.AiFullDescription.Instructions.Placeholder"] = "e.g. Add an laptop icon at the beginning of description",
             ["Admin.Catalog.Products.AiFullDescription.GeneratedDescription"] = "Generated description",
+            ["Admin.Catalog.Products.AiFullDescription.CopyToClipboard"] = "Copy to clipboard",
+            ["Admin.Catalog.Products.AiFullDescription.Copied"] = "Generated description has been copied into the clipboard",
             ["ArtificialIntelligence.ToneOfVoice.Expert"] = "strong expert tone of voice",
             ["ArtificialIntelligence.ToneOfVoice.Supportive"] = "supportive and polite tone of voice",
             ["ArtificialIntelligence.CreateProductFailed"] = "<p style='color:red'>The request to the artificial intelligence service ended with the \"<strong>{0}</strong>\" error, you can see the details in the <a href='/Admin/Log/List' target='_blank'>logs</a><p>",

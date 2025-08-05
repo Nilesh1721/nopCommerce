@@ -2742,6 +2742,12 @@
   <LocaleResource Name="Admin.Catalog.Products.AddNew">
     <Value>Add a new product</Value>
   </LocaleResource>
+  <LocaleResource Name="Admin.Catalog.Products.AiFullDescription.Copied">
+    <Value>Generated description has been copied into the clipboard.</Value>
+  </LocaleResource>
+  <LocaleResource Name="Admin.Catalog.Products.AiFullDescription.CopyToClipboard">
+    <Value>Copy to clipboard</Value>
+  </LocaleResource>
   <LocaleResource Name="Admin.Catalog.Products.AiFullDescription.CustomToneOfVoice">
     <Value>Custom tone of voice</Value>
   </LocaleResource>

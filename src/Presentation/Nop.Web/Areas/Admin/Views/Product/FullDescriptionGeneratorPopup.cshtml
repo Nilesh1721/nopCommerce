@@ -47,7 +47,12 @@
                             <i class="far fa-floppy-disk"></i>
                             @T("Admin.Common.Save")
                         </button>
+                        <button id="copy_button" type="button" onclick="copy_to_clipboard()" class="btn btn-secondary">
+                            <i class="far fa-floppy-disk"></i>
+                            @T("Admin.Catalog.Products.AiFullDescription.CopyToClipboard")
+                        </button>
                     }
+                    
                     <div id="ajaxBusy">
                         <span>&nbsp;</span>
                     </div>
@@ -114,6 +119,14 @@
     function set_save()
     {
         $("#@Html.IdFor(model => model.SaveButtonClicked)").val(true);
+    }
+
+    function copy_to_clipboard()
+    {
+        var copyText = document.getElementById("@Html.IdFor(model => model.GeneratedDescription)");
+        navigator.clipboard.writeText(copyText.value);
+        
+        displayBarNotification('@T("Admin.Catalog.Products.AiFullDescription.Copied")', 'success');
     }
 
     $(function() {
