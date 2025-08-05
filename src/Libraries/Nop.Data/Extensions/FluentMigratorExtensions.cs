@@ -82,7 +82,7 @@ public static class FluentMigratorExtensions
         {
             DataProviderType.MySql when size == int.MaxValue => syntax.AsCustom($"LONGTEXT CHARACTER SET utf8mb4"),
             DataProviderType.MySql => syntax.AsCustom($"NVARCHAR({size}) CHARACTER SET utf8mb4"),
-            _ => syntax.AsString()
+            _ => syntax.AsString(size)
         };
     }
 
